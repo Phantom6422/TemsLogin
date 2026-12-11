@@ -13,6 +13,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import xyz.kyngs.librelogin.api.authorization.AuthorizationProvider;
 import xyz.kyngs.librelogin.api.database.User;
+import xyz.kyngs.librelogin.api.crypto.HashedPassword;
 import xyz.kyngs.librelogin.api.event.events.AuthenticatedEvent;
 import xyz.kyngs.librelogin.api.totp.TOTPData;
 import xyz.kyngs.librelogin.common.AuthenticHandler;
@@ -106,8 +107,35 @@ public class AuthenticAuthorizationProvider<P, S> extends AuthenticHandler<P, S>
 
         audience.clearTitle();
         audience.sendActionBar(Component.empty());
+        notifyEmailRequired(user, player);
         plugin.getEventProvider().fire(plugin.getEventTypes().authenticated, new AuthenticAuthenticatedEvent<>(user, player, plugin, reason));
         plugin.authorize(player, user, audience);
+    }
+
+    /**
+     * Sends the email-binding reminder after a successful login when the account has no recovery email
+     * and email binding is enforced. A pending verification suppresses the reminder because the
+     * registration/set-email command already sent the verification instructions.
+     *
+     * @param user   the authenticated user
+     * @param player the player who just logged in
+     */
+    public void notifyEmailRequired(User user, P player) {
+        if (!plugin.getConfiguration().get(ConfigurationKeys.MAIL_ENABLED)
+                || !plugin.getConfiguration().get(ConfigurationKeys.REQUIRE_EMAIL)
+                || user.getEmail() != null
+                || (!user.isRegistered() && !user.autoLoginEnabled())) {
+            return;
+        }
+
+        var uuid = platformHandle.getUUIDForPlayer(player);
+
+        if (plugin.fromFloodgate(uuid) || emailConfirmCache.getIfPresent(uuid) != null) {
+            return;
+        }
+
+        platformHandle.getAudienceForPlayer(player)
+                .sendMessage(plugin.getMessages().getMessage("info-email-required"));
     }
 
     @Override
@@ -239,7 +267,7 @@ public class AuthenticAuthorizationProvider<P, S> extends AuthenticHandler<P, S>
         wrong.forEach(unAuthorized::remove);
     }
 
-    public record EmailVerifyData(String email, String token, UUID uuid) {
+    public record EmailVerifyData(String email, String token, UUID uuid, HashedPassword pendingPassword) {
     }
 
     public void beginTwoFactorAuth(User user, P player, TOTPData data) {

@@ -85,20 +85,22 @@ public class Command<P> extends BaseCommand {
         return user;
     }
 
-    protected void setPassword(Audience sender, User user, String password, String messageKey) {
+    protected HashedPassword createPasswordHash(String password) {
         if (!plugin.validPassword(password))
             throw new InvalidCommandArgument(getMessage("error-forbidden-password"));
 
-        sender.sendMessage(getMessage(messageKey));
-
-        var defaultProvider = plugin.getDefaultCryptoProvider();
-
-        var hash = defaultProvider.createHash(password);
+        var hash = plugin.getDefaultCryptoProvider().createHash(password);
 
         if (hash == null) {
             throw new InvalidCommandArgument(getMessage("error-password-too-long"));
         }
 
+        return hash;
+    }
+
+    protected void setPassword(Audience sender, User user, String password, String messageKey) {
+        var hash = createPasswordHash(password);
+        sender.sendMessage(getMessage(messageKey));
         user.setHashedPassword(hash);
     }
 

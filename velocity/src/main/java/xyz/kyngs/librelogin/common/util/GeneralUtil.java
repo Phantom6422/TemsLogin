@@ -75,6 +75,23 @@ public class GeneralUtil {
                 .replace("'", "&#39;");
     }
 
+    /**
+     * Performs a basic sanity check on an email address before it is stored or handed to the mail server.
+     */
+    public static boolean isValidEmail(String email) {
+        if (email == null) {
+            return false;
+        }
+
+        var value = email.trim();
+
+        if (value.isEmpty() || value.length() > 254) {
+            return false;
+        }
+
+        return value.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    }
+
     public static Throwable getFurthestCause(Throwable throwable) {
         while (true) {
             var cause = throwable.getCause();

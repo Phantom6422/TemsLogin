@@ -1,3 +1,14 @@
+0.29.5 - Email binding
+
+- New registrations require and verify a recovery email when mail is enabled; the password is stored
+  only after `/verifyemail` succeeds. Disconnecting or letting the token expire discards the pending
+  registration.
+- Existing accounts without an email receive a reminder after every successful login.
+- `/setemail` accepts an optional password so premium auto-login accounts without a password can bind an email.
+- Fix email and password-reset cache keys to use the platform UUID consistently.
+- Invalidate outstanding password-reset tokens when the email changes.
+- Validate email addresses before sending or storing them.
+
 0.29.4 - Premium autologin toggle
 
 - Add the `premium-autologin` option. Set it to `false` when premium players cannot reach Mojang's

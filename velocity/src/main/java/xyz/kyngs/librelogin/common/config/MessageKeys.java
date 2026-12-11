@@ -170,6 +170,20 @@ public class MessageKeys {
             ConfigurateHelper::getString
     );
 
+    public static final ConfigurationKey<String> ERROR_EMAIL_REQUIRED = new ConfigurationKey<>(
+            "error-email-required",
+            "You must provide an email address to register. Use /register <password> <passwordRepeat> <email>.",
+            "This message is displayed when the player tries to register without an email while email binding is required.",
+            ConfigurateHelper::getString
+    );
+
+    public static final ConfigurationKey<String> ERROR_INVALID_EMAIL = new ConfigurationKey<>(
+            "error-invalid-email",
+            "That email address is not valid.",
+            "This message is displayed when the player provides an invalid email address.",
+            ConfigurateHelper::getString
+    );
+
     public static final ConfigurationKey<String> ERROR_ALREADY_AUTHORIZED = new ConfigurationKey<>(
             "error-already-authorized",
             "You are already authorized!",
@@ -513,6 +527,20 @@ public class MessageKeys {
             "info-registered",
             "Registered!",
             "This message is displayed when the player registers.",
+            ConfigurateHelper::getString
+    );
+
+    public static final ConfigurationKey<String> INFO_REGISTRATION_PENDING = new ConfigurationKey<>(
+            "info-registration-pending",
+            "Registration pending: check your email and run /verifyemail <code> to finish.",
+            "This message is displayed when email verification is required to finish registration.",
+            ConfigurateHelper::getString
+    );
+
+    public static final ConfigurationKey<String> INFO_EMAIL_REQUIRED = new ConfigurationKey<>(
+            "info-email-required",
+            "Please bind a recovery email to your account: use /setemail <email> [password], then /verifyemail <code>.",
+            "This message is displayed after login when the account has no recovery email and email binding is required.",
             ConfigurateHelper::getString
     );
 
@@ -862,7 +890,7 @@ public class MessageKeys {
 
     public static final ConfigurationKey<String> SYNTAX_REGISTER = new ConfigurationKey<>(
             "syntax.register",
-            "<password> <passwordRepeat>",
+            "<password> <passwordRepeat> <email>",
             "This message is displayed when the player attempts to register with wrong syntax.",
             ConfigurateHelper::getString
     );
@@ -988,7 +1016,7 @@ public class MessageKeys {
 
     public static final ConfigurationKey<String> SYNTAX_SET_EMAIL = new ConfigurationKey<>(
             "syntax.set-email",
-            "<address> <password>",
+            "<address> [password]",
             "This message is displayed when the player attempts to set email with wrong syntax.",
             ConfigurateHelper::getString
     );

@@ -27,8 +27,9 @@ public class ConfirmPasswordReset<P> extends EMailCommand<P> {
     public CompletionStage<Void> onConfirmPassReset(Audience audience, P player, String token, String password, @Single String passwordRepeat) {
         return runAsync(() -> {
             var user = getUser(player);
+            var uuid = plugin.getPlatformHandle().getUUIDForPlayer(player);
 
-            var cached = plugin.getAuthorizationProvider().getPasswordResetCache().getIfPresent(user.getUuid());
+            var cached = plugin.getAuthorizationProvider().getPasswordResetCache().getIfPresent(uuid);
             if (cached == null) {
                 throw new InvalidCommandArgument(getMessage("error-no-password-reset"));
             }
@@ -42,7 +43,7 @@ public class ConfirmPasswordReset<P> extends EMailCommand<P> {
             var old = user.getHashedPassword();
             setPassword(audience, user, password, "info-resetting-password");
 
-            plugin.getAuthorizationProvider().getPasswordResetCache().invalidate(user.getUuid());
+            plugin.getAuthorizationProvider().getPasswordResetCache().invalidate(uuid);
             getDatabaseProvider().updateUser(user);
             audience.sendMessage(getMessage("info-password-reset"));
 

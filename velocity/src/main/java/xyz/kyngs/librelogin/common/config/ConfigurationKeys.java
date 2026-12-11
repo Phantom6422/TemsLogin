@@ -27,6 +27,7 @@ public class ConfigurationKeys {
                     "register",
                     "2fa",
                     "2faconfirm",
+                    "verifyemail",
                     "l",
                     "log",
                     "reg",
@@ -350,6 +351,17 @@ public class ConfigurationKeys {
             "mail.enabled",
             false,
             "Should we enable the email password recovery feature?",
+            ConfigurateHelper::getBoolean
+    );
+
+    public static final ConfigurationKey<Boolean> REQUIRE_EMAIL = new ConfigurationKey<>(
+            "require-email",
+            true,
+            """
+                    Should new registrations require a recovery email?
+                    Existing accounts without an email are reminded to bind one after login.
+                    This only applies when mail is enabled.
+                    """,
             ConfigurateHelper::getBoolean
     );
     public static final ConfigurationKey<String> MAIL_HOST = new ConfigurationKey<>(

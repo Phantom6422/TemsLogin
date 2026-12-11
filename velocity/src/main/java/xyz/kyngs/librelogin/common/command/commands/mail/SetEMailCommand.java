@@ -33,24 +33,36 @@ public class SetEMailCommand<P> extends EMailCommand<P> {
     @Default
     @Syntax("{@@syntax.set-email}")
     @CommandCompletion("%autocomplete.set-email")
-    public CompletionStage<Void> onSetMail(Audience sender, P player, UUID uuid, String mail, @Single String password) {
+    public CompletionStage<Void> onSetMail(Audience sender, P player, UUID uuid, @Single String mail, @Optional @Single String password) {
         return runAsync(() -> {
             var user = getUser(player);
 
-            if (!user.isRegistered()) throw new InvalidCommandArgument(getMessage("error-no-password"));
+            if (user.isRegistered()) {
+                if (password == null) {
+                    throw new InvalidCommandArgument(getMessage("error-password-wrong"));
+                }
 
-            var hashed = user.getHashedPassword();
-            var crypto = getCrypto(hashed);
+                var hashed = user.getHashedPassword();
+                var crypto = getCrypto(hashed);
 
-            if (!crypto.matches(password, hashed)) {
-                plugin.getEventProvider()
-                        .unsafeFire(plugin.getEventTypes().wrongPassword,
-                                new AuthenticWrongPasswordEvent<>(user, player, plugin, AuthenticationSource.SET_EMAIL));
-                throw new InvalidCommandArgument(getMessage("error-password-wrong"));
+                if (!crypto.matches(password, hashed)) {
+                    plugin.getEventProvider()
+                            .unsafeFire(plugin.getEventTypes().wrongPassword,
+                                    new AuthenticWrongPasswordEvent<>(user, player, plugin, AuthenticationSource.SET_EMAIL));
+                    throw new InvalidCommandArgument(getMessage("error-password-wrong"));
+                }
+            } else if (!user.autoLoginEnabled()) {
+                throw new InvalidCommandArgument(getMessage("error-no-password"));
             }
 
             if (limiter.tryAndLimit(uuid)) {
                 throw new InvalidCommandArgument(getMessage("error-mail-throttle"));
+            }
+
+            var address = mail.trim();
+
+            if (!GeneralUtil.isValidEmail(address)) {
+                throw new InvalidCommandArgument(getMessage("error-invalid-email"));
             }
 
             var token = GeneralUtil.generateAlphanumericText(16);
@@ -58,11 +70,11 @@ public class SetEMailCommand<P> extends EMailCommand<P> {
             sender.sendMessage(getMessage("info-mail-sending"));
 
             try {
-                mailHandler.sendVerificationMail(mail, token, user.getLastNickname());
-                getAuthorizationProvider().getEmailConfirmCache().put(uuid, new AuthenticAuthorizationProvider.EmailVerifyData(mail, token, uuid));
+                mailHandler.sendVerificationMail(address, token, user.getLastNickname());
+                getAuthorizationProvider().getEmailConfirmCache().put(uuid, new AuthenticAuthorizationProvider.EmailVerifyData(address, token, uuid, null));
             } catch (Exception e) {
                 if (plugin.getConfiguration().get(ConfigurationKeys.DEBUG)) {
-                    getLogger().debug("Cannot send verification mail to " + mail + " for " + player);
+                    getLogger().debug("Cannot send verification mail to " + address + " for " + player);
                     e.printStackTrace();
                 }
                 throw new InvalidCommandArgument(getMessage("error-mail-not-sent"));
