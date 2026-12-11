@@ -11,9 +11,6 @@ import co.aikar.commands.CommandManager;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import net.kyori.adventure.audience.Audience;
 import org.jetbrains.annotations.Nullable;
 import xyz.kyngs.librelogin.api.BiHolder;
@@ -33,7 +30,6 @@ import xyz.kyngs.librelogin.api.premium.PremiumException;
 import xyz.kyngs.librelogin.api.premium.PremiumUser;
 import xyz.kyngs.librelogin.api.server.ServerHandler;
 import xyz.kyngs.librelogin.api.totp.TOTPProvider;
-import xyz.kyngs.librelogin.api.util.Release;
 import xyz.kyngs.librelogin.api.util.SemanticVersion;
 import xyz.kyngs.librelogin.api.util.ThrowableFunction;
 import xyz.kyngs.librelogin.common.authorization.AuthenticAuthorizationProvider;
@@ -333,8 +329,6 @@ public abstract class AuthenticLibreLogin<P, S> implements LibreLoginPlugin<P, S
             initMetrics();
         }
 
-        delay(this::checkForUpdates, 1000);
-
         if (pluginPresent("floodgate")) {
             logger.info("Floodgate detected, enabling bedrock support...");
             floodgateApi = new FloodgateIntegration();
@@ -606,7 +600,7 @@ public abstract class AuthenticLibreLogin<P, S> implements LibreLoginPlugin<P, S
             logger.info("Forbidden passwords list doesn't exist, downloading...");
 
             // URL#openStream() has no timeouts, so a stalled endpoint would block plugin startup forever.
-            var connection = URI.create("https://raw.githubusercontent.com/Phantom6422/TemsLogin/dev/forbidden-passwords.txt").toURL().openConnection();
+            var connection = URI.create("https://raw.githubusercontent.com/Phantom6422/TemsLogin/main/forbidden-passwords.txt").toURL().openConnection();
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(15000);
             connection.setRequestProperty("User-Agent", "TemsLogin");
@@ -681,97 +675,6 @@ public abstract class AuthenticLibreLogin<P, S> implements LibreLoginPlugin<P, S
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is not available", e);
         }
-    }
-
-    private void checkForUpdates() {
-        logger.info("Checking for updates...");
-
-        try {
-            var connection = URI.create("https://api.github.com/repos/Phantom6422/TemsLogin/releases").toURL().openConnection();
-
-            connection.setRequestProperty("User-Agent", "TemsLogin");
-            connection.setConnectTimeout(5000);
-            connection.setReadTimeout(5000);
-
-            JsonArray root;
-
-            try (var in = new InputStreamReader(connection.getInputStream())) {
-                root = GSON.fromJson(in, JsonArray.class);
-            }
-
-            if (root == null) {
-                logger.warn("Failed to check for updates: GitHub returned an empty response");
-                return;
-            }
-
-            List<Release> behind = new ArrayList<>();
-            SemanticVersion latest = null;
-
-            for (JsonElement raw : root) {
-                if (!raw.isJsonObject()) {
-                    continue;
-                }
-
-                var release = raw.getAsJsonObject();
-
-                if (isTrue(release, "draft") || isTrue(release, "prerelease")) {
-                    continue;
-                }
-
-                var tag = release.get("tag_name");
-
-                if (tag == null || tag.isJsonNull()) {
-                    continue;
-                }
-
-                var tagName = tag.getAsString();
-                SemanticVersion version;
-
-                try {
-                    version = SemanticVersion.parse(tagName);
-                } catch (RuntimeException e) {
-                    logger.warn("Failed to parse version tag '%s', skipping it".formatted(tagName));
-                    continue;
-                }
-
-                if (latest == null || version.compare(latest) > 0) {
-                    latest = version;
-                }
-
-                if (this.version.compare(version) >= 0) {
-                    continue;
-                }
-
-                var name = release.get("name");
-
-                behind.add(new Release(version, name == null || name.isJsonNull() ? tagName : name.getAsString()));
-            }
-
-            if (latest == null) {
-                logger.warn("Failed to check for updates: no valid releases found");
-                return;
-            }
-
-            if (behind.isEmpty()) {
-                logger.info("You are running the latest version of TemsLogin");
-            } else {
-                behind.sort(Comparator.comparing(Release::version));
-                logger.warn("!! YOU ARE RUNNING AN OUTDATED VERSION OF TEMSLOGIN !!");
-                logger.info("You are running version %s, the latest version is %s. You are running %s versions behind. Newer versions:".formatted(getVersion(), latest, behind.size()));
-                for (Release release : behind) {
-                    logger.info("- %s".formatted(release.name()));
-                }
-                logger.warn("!! PLEASE UPDATE TO THE LATEST VERSION !!");
-            }
-        } catch (Exception e) {
-            logger.warn("Failed to check for updates", e);
-        }
-    }
-
-    private static boolean isTrue(JsonObject object, String member) {
-        var element = object.get(member);
-
-        return element != null && !element.isJsonNull() && element.getAsBoolean();
     }
 
     public UUID generateNewUUID(String name, @Nullable UUID premiumID) {
