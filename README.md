@@ -10,11 +10,10 @@ LibreLogin data migration.
 
 ## Install
 
-Download the [latest release](https://github.com/Phantom6422/TemsLogin/releases/latest), place
-`TemsLogin-<version>.jar` in `plugins/`, start the proxy, and edit `plugins/temslogin/config.conf` and
+Place `TemsLogin-<version>.jar` in `plugins/`, start the proxy, and edit `plugins/temslogin/config.conf` and
 `messages.conf`. Configuration keys and messages are documented on the
-[LibreLogin wiki](https://github.com/kyngs/LibreLogin/wiki). Older releases are also available on the
-releases page.
+[LibreLogin wiki](https://github.com/kyngs/LibreLogin/wiki). Release jars are distributed locally and are
+not published on GitHub; see [CHANGELOGS.md](CHANGELOGS.md) for changes.
 
 Backend servers must run in offline mode with Velocity forwarding enabled, and the limbo server must be
 secured. If premium players cannot reach Mojang's authentication servers, set `premium-autologin: false`

@@ -26,12 +26,6 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew spotlessCheck build
 
-      - name: Upload Jar Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: TemsLogin
-          path: velocity/build/libs/TemsLogin-*.jar
-
       - name: Setup Velocity environment
         run: |
           mkdir -p run/plugins
@@ -58,11 +52,3 @@ jobs:
           git config --local user.name 'Kyngs CI (GitHub Actions)'
           git add .
           git diff-index --quiet HEAD || git commit -m 'Update configuration and messages on wiki' && git push https://kyngs:${{ secrets.GITHUB_TOKEN }}@github.com/kyngs/LibreLogin.wiki.git
-
-      - name: Release
-        if: github.repository == 'kyngs/LibreLogin' && startsWith(github.ref, 'refs/tags/')
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: ./gradlew :velocity:release -PbuildTarget=release

@@ -141,11 +141,7 @@ mcupload {
                 }
             }
         } else if (System.getProperty("buildTarget") == "release") {
-            // Modrinth publishing is intentionally not configured: this fork must not publish to the upstream project.
-            github {
-                token = System.getenv("GITHUB_TOKEN")
-                repository = "Phantom6422/TemsLogin"
-            }
+            // GitHub and Modrinth publishing are intentionally not configured: release jars are local only.
             discord {
                 webhookUrl = System.getenv("DISCORD_WEBHOOK_URL")
                 configureEmbed {
@@ -158,7 +154,7 @@ mcupload {
     datasource {
         file {
             readmeFile = "README.md"
-            changelogFile = "CHANGELOG.md"
+            changelogFile = "CHANGELOGS.md"
         }
     }
 }
