@@ -6,7 +6,7 @@ plugins {
 
 defaultTasks("updateLicenses", "shadowJar")
 
-version = "0.29.5"
+version = "0.29.6"
 
 subprojects {
     version = rootProject.version

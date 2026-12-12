@@ -1,3 +1,10 @@
+0.29.6 - Email binding is now recommended
+
+- Registration no longer requires an email and completes immediately; the optional email argument still
+  sends a verification mail.
+- Players without a bound email are reminded after every login and after registration.
+- Remove the pending-registration flow and the `require-email` option.
+
 0.29.5 - Email binding
 
 - New registrations require and verify a recovery email when mail is enabled; the password is stored

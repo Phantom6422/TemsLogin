@@ -17,8 +17,8 @@ not published on GitHub; see [CHANGELOGS.md](CHANGELOGS.md) for changes.
 
 Backend servers must run in offline mode with Velocity forwarding enabled, and the limbo server must be
 secured. If premium players cannot reach Mojang's authentication servers, set `premium-autologin: false`
-in `config.conf` so they can use password login instead. New registrations require a recovery email when
-mail is enabled; existing accounts without one are reminded to bind it after login.
+in `config.conf` so they can use password login instead. Binding a recovery email is recommended; players
+without one are reminded to bind it after login.
 
 ## Platforms
 

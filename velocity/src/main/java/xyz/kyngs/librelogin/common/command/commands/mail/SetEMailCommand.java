@@ -71,7 +71,7 @@ public class SetEMailCommand<P> extends EMailCommand<P> {
 
             try {
                 mailHandler.sendVerificationMail(address, token, user.getLastNickname());
-                getAuthorizationProvider().getEmailConfirmCache().put(uuid, new AuthenticAuthorizationProvider.EmailVerifyData(address, token, uuid, null));
+                getAuthorizationProvider().getEmailConfirmCache().put(uuid, new AuthenticAuthorizationProvider.EmailVerifyData(address, token, uuid));
             } catch (Exception e) {
                 if (plugin.getConfiguration().get(ConfigurationKeys.DEBUG)) {
                     getLogger().debug("Cannot send verification mail to " + address + " for " + player);

@@ -36,54 +36,18 @@ public class RegisterCommand<P> extends AuthorizationCommand<P> {
                 throw new InvalidCommandArgument(getMessage("error-password-not-match"));
 
             var mailEnabled = plugin.getConfiguration().get(ConfigurationKeys.MAIL_ENABLED);
-            var emailRequired = mailEnabled && plugin.getConfiguration().get(ConfigurationKeys.REQUIRE_EMAIL);
             var address = email == null ? null : email.trim();
-
-            if (emailRequired && (address == null || address.isEmpty())) {
-                throw new InvalidCommandArgument(getMessage("error-email-required"));
-            }
 
             if (mailEnabled && address != null && !address.isEmpty() && !GeneralUtil.isValidEmail(address)) {
                 throw new InvalidCommandArgument(getMessage("error-invalid-email"));
-            }
-
-            var mailHandler = plugin.getEmailHandler();
-
-            if (emailRequired) {
-                // Do not set the password or authorize yet: the account is only registered after the
-                // email token is verified. Disconnecting or letting the token expire discards the pending
-                // registration, so /login cannot bypass the email requirement.
-                sender.sendMessage(getMessage("info-registering"));
-
-                var hash = createPasswordHash(password);
-                var uuid = plugin.getPlatformHandle().getUUIDForPlayer(player);
-                var token = GeneralUtil.generateAlphanumericText(16);
-
-                if (mailHandler == null) {
-                    throw new InvalidCommandArgument(getMessage("error-mail-not-sent"));
-                }
-
-                try {
-                    mailHandler.sendVerificationMail(address, token, user.getLastNickname());
-                    getAuthorizationProvider().getEmailConfirmCache().put(uuid,
-                            new AuthenticAuthorizationProvider.EmailVerifyData(address, token, uuid, hash));
-                } catch (Exception e) {
-                    if (plugin.getConfiguration().get(ConfigurationKeys.DEBUG)) {
-                        getLogger().debug("Cannot send verification mail to " + address + " for " + player);
-                        e.printStackTrace();
-                    }
-                    throw new InvalidCommandArgument(getMessage("error-mail-not-sent"));
-                }
-
-                sender.sendMessage(getMessage("info-verification-mail-sent"));
-                sender.sendMessage(getMessage("info-registration-pending"));
-                return;
             }
 
             setPassword(sender, user, password, "info-registering");
             sender.sendMessage(getMessage("info-registered"));
 
             if (mailEnabled && address != null && !address.isEmpty()) {
+                var mailHandler = plugin.getEmailHandler();
+
                 if (mailHandler == null) {
                     throw new InvalidCommandArgument(getMessage("error-mail-not-sent"));
                 }
@@ -94,7 +58,7 @@ public class RegisterCommand<P> extends AuthorizationCommand<P> {
                 try {
                     mailHandler.sendVerificationMail(address, token, user.getLastNickname());
                     getAuthorizationProvider().getEmailConfirmCache().put(uuid,
-                            new AuthenticAuthorizationProvider.EmailVerifyData(address, token, uuid, null));
+                            new AuthenticAuthorizationProvider.EmailVerifyData(address, token, uuid));
                 } catch (Exception e) {
                     if (plugin.getConfiguration().get(ConfigurationKeys.DEBUG)) {
                         getLogger().debug("Cannot send verification mail to " + address + " for " + player);

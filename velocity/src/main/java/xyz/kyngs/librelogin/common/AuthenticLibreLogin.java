@@ -315,10 +315,6 @@ public abstract class AuthenticLibreLogin<P, S> implements LibreLoginPlugin<P, S
         totpProvider = imageProjector == null ? null : new AuthenticTOTPProvider(this);
         eMailHandler = configuration.get(MAIL_ENABLED) ? new AuthenticEMailHandler(this) : null;
 
-        if (configuration.get(REQUIRE_EMAIL) && !configuration.get(MAIL_ENABLED)) {
-            logger.warn("require-email is enabled, but mail is disabled. New registrations will not be required to provide an email.");
-        }
-
         authorizationProvider = new AuthenticAuthorizationProvider<>(this);
         commandProvider = new CommandProvider<>(this);
 

@@ -13,7 +13,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import xyz.kyngs.librelogin.api.authorization.AuthorizationProvider;
 import xyz.kyngs.librelogin.api.database.User;
-import xyz.kyngs.librelogin.api.crypto.HashedPassword;
 import xyz.kyngs.librelogin.api.event.events.AuthenticatedEvent;
 import xyz.kyngs.librelogin.api.totp.TOTPData;
 import xyz.kyngs.librelogin.common.AuthenticHandler;
@@ -122,7 +121,6 @@ public class AuthenticAuthorizationProvider<P, S> extends AuthenticHandler<P, S>
      */
     public void notifyEmailRequired(User user, P player) {
         if (!plugin.getConfiguration().get(ConfigurationKeys.MAIL_ENABLED)
-                || !plugin.getConfiguration().get(ConfigurationKeys.REQUIRE_EMAIL)
                 || user.getEmail() != null
                 || (!user.isRegistered() && !user.autoLoginEnabled())) {
             return;
@@ -267,7 +265,7 @@ public class AuthenticAuthorizationProvider<P, S> extends AuthenticHandler<P, S>
         wrong.forEach(unAuthorized::remove);
     }
 
-    public record EmailVerifyData(String email, String token, UUID uuid, HashedPassword pendingPassword) {
+    public record EmailVerifyData(String email, String token, UUID uuid) {
     }
 
     public void beginTwoFactorAuth(User user, P player, TOTPData data) {

@@ -43,9 +43,6 @@ public class Blockers {
 
         var command = event.getCommand().split(" ")[0];
 
-        // Needed to finish an email-required registration; the command itself is token-gated.
-        if (command.equals("verifyemail")) return;
-
         for (String allowed : configuration.get(ConfigurationKeys.ALLOWED_COMMANDS_WHILE_UNAUTHORIZED)) {
             if (command.equals(allowed)) return;
         }
